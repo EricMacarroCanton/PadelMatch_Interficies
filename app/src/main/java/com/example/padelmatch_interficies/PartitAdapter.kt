@@ -55,4 +55,10 @@ class PartitAdapter(private val llistaPartits: MutableList<Partit>) :
         notifyItemInserted(llistaPartits.size - 1)
         Log.d("PadelMatchDebug", "Nou partit afegit: ${nouPartit.club}")
     }
+
+    fun actualitzarDades(novaLlista: List<Partit>) {
+        llistaPartits.clear()
+        llistaPartits.addAll(novaLlista)
+        notifyDataSetChanged()
+    }
 }

@@ -4,6 +4,7 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.example.padelmatch_interficies.Partit
+import com.example.padelmatch_interficies.cercarClubCiutat
 import com.example.padelmatch_interficies.filtrarPer
 
 class PartitsViewModel : ViewModel() {
@@ -11,6 +12,7 @@ class PartitsViewModel : ViewModel() {
     private val llistaCompleta = mutableListOf<Partit>()
     private var filtreNivell: String? = null
     private var filtrePosicio: String? = null
+    private var filtreClubCiutat: String? = null
 
     private val _partits = MutableLiveData<List<Partit>>(emptyList())
     val partits: LiveData<List<Partit>> get() = _partits
@@ -39,7 +41,14 @@ class PartitsViewModel : ViewModel() {
         actualitza()
     }
 
+    fun aplicarCercaClubCiutat(consulta: String?) {
+        filtreClubCiutat = consulta
+        actualitza()
+    }
+
     private fun actualitza() {
-        _partits.value = llistaCompleta.filtrarPer(filtreNivell, filtrePosicio)
+        _partits.value = llistaCompleta
+            .filtrarPer(filtreNivell, filtrePosicio)
+            .cercarClubCiutat(filtreClubCiutat)
     }
 }
