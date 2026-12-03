@@ -9,6 +9,9 @@ import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class pantalla_partits : AppCompatActivity() {
     private lateinit var llistaCompleta: MutableList<Partit>
@@ -53,8 +56,26 @@ class pantalla_partits : AppCompatActivity() {
         recyclerView.layoutManager = LinearLayoutManager(this)
 
         llistaCompleta = mutableListOf(
-            Partit("Nick Padel Club", "HOY 18:30 20:00", "Plazas 4/4", "NVL 3.5", "Confirmado", "Drive", "Barcelona"),
-            Partit("FairPlay Padel Club", "MAÑANA 16:30 17:00", "Plazas 3/4", "NVL 4.0", "Pendiente", "Revés", "Badalona")
+            Partit(
+                club = "Nick Padel Club",
+                horario = parseHorario("2026-12-03T18:30:00Z") ?: Date(),
+                plazas = "Plazas 4/4",
+                nivel = "NVL 3.5",
+                estado = "Confirmado",
+                posicion = "Drive",
+                ciudad = "Barcelona",
+                id = "1"
+            ),
+            Partit(
+                club = "FairPlay Padel Club",
+                horario = parseHorario("2026-12-04T16:30:00Z") ?: Date(),
+                plazas = "Plazas 3/4",
+                nivel = "NVL 4.0",
+                estado = "Pendiente",
+                posicion = "Revés",
+                ciudad = "Badalona",
+                id = "2"
+            )
         )
 
         adapter = PartitAdapter(llistaCompleta.toMutableList())
@@ -77,5 +98,14 @@ class pantalla_partits : AppCompatActivity() {
     fun actualitzarLlistaFiltrada(consulta: String?) {
         val llistaFiltrada = llistaCompleta.cercarClubCiutat(consulta)
         adapter.actualitzarDades(llistaFiltrada)
+    }
+
+    private fun parseHorario(text: String): Date? {
+        return try {
+            val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.getDefault())
+            sdf.parse(text)
+        } catch (_: Exception) {
+            null
+        }
     }
 }

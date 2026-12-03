@@ -7,6 +7,9 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
 
 class mispartidos : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,15 +45,40 @@ class mispartidos : AppCompatActivity() {
         val recyclerProximos = findViewById<RecyclerView>(R.id.recyclerMisPartidosProximos)
         recyclerProximos.layoutManager = LinearLayoutManager(this)
         val llistaProximos = mutableListOf(
-            Partit("Padel Indoor Badalona", "JUEVES 20:00 21:30", "Plazas 4/4", "NVL 4.0", "INSCRITO", "Drive")
+            Partit(
+                club = "Padel Indoor Badalona",
+                horario = parseHorario("2026-12-03T20:00:00Z") ?: Date(),
+                plazas = "Plazas 4/4",
+                nivel = "NVL 4.0",
+                estado = "INSCRITO",
+                posicion = "Drive",
+                ciudad = "Badalona",
+                id = "1"
+            )
         )
-        recyclerProximos.adapter = MisPartidosAdapter(llistaProximos)
-
         val recyclerAnteriores = findViewById<RecyclerView>(R.id.recyclerMisPartidosAnteriores)
         recyclerAnteriores.layoutManager = LinearLayoutManager(this)
         val llistaAnteriores = mutableListOf(
-            Partit("BCN Padel Club", "PASADO 10:00 11:30", "Plazas 4/4", "NVL 3.5", "ACABADO", "Drive")
+            Partit(
+                club = "BCN Padel Club",
+                horario = parseHorario("2026-11-30T10:00:00Z") ?: Date(),
+                plazas = "Plazas 4/4",
+                nivel = "NVL 3.5",
+                estado = "ACABADO",
+                posicion = "Drive",
+                ciudad = "Barcelona",
+                id = "2"
+            )
         )
         recyclerAnteriores.adapter = MisPartidosAdapter(llistaAnteriores)
+    }
+
+    private fun parseHorario(text: String): Date? {
+        return try {
+            val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.getDefault())
+            sdf.parse(text)
+        } catch (_: Exception) {
+            null
+        }
     }
 }

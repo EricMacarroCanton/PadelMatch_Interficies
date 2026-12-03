@@ -9,10 +9,12 @@ import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 class MisPartidosAdapter(private val llistaPartits: MutableList<Partit>) :
     RecyclerView.Adapter<MisPartidosAdapter.MisPartidosViewHolder>() {
-
+    private val dateFormat = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
     class MisPartidosViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val txtNomClub: TextView = itemView.findViewById(R.id.txt_nom_club)
         val txtEstado: TextView = itemView.findViewById(R.id.txt_estado)
@@ -33,7 +35,7 @@ class MisPartidosAdapter(private val llistaPartits: MutableList<Partit>) :
         val partit = llistaPartits[position]
         holder.txtNomClub.text = partit.club
         holder.txtEstado.text = partit.estado
-        holder.txtDataHora.text = partit.horario
+        holder.txtDataHora.text = partit.horario?.let { dateFormat.format(it) } ?: ""
         holder.txtPlazas.text = partit.plazas
         holder.txtPosicion.text = "Posición ${partit.posicion}"
 
@@ -49,7 +51,7 @@ class MisPartidosAdapter(private val llistaPartits: MutableList<Partit>) :
                 val context = holder.itemView.context
                 val intent = Intent(context, activity_crearpartit::class.java)
                 intent.putExtra("club", partit.club)
-                intent.putExtra("horario", partit.horario)
+                intent.putExtra("horario", partit.horario?.time ?: -1L)
                 intent.putExtra("modo_edicio", true)
                 context.startActivity(intent)
             }
