@@ -12,6 +12,10 @@ import java.util.Date
 import java.util.Locale
 
 class mispartidos : AppCompatActivity() {
+
+    private var llistaProximos: MutableList<Partit>? = null
+    private var adapterProximos: MisPartidosAdapter? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_mispartidos)
@@ -23,8 +27,8 @@ class mispartidos : AppCompatActivity() {
         }
 
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNavMenu)
-        bottomNav.selectedItemId = R.id.nav_mis_partidos
-        bottomNav.setOnItemSelectedListener { item ->
+        bottomNav?.selectedItemId = R.id.nav_mis_partidos
+        bottomNav?.setOnItemSelectedListener { item ->
             when (item.itemId) {
                 R.id.nav_partidos -> {
                     val intent = Intent(this, pantalla_partits::class.java)
@@ -44,7 +48,7 @@ class mispartidos : AppCompatActivity() {
 
         val recyclerProximos = findViewById<RecyclerView>(R.id.recyclerMisPartidosProximos)
         recyclerProximos.layoutManager = LinearLayoutManager(this)
-        val llistaProximos = mutableListOf(
+        val listaInicial = mutableListOf(
             Partit(
                 club = "Padel Indoor Badalona",
                 horario = parseHorario("2026-12-03T20:00:00Z") ?: Date(),
@@ -56,6 +60,11 @@ class mispartidos : AppCompatActivity() {
                 id = "1"
             )
         )
+        val adaptador = MisPartidosAdapter(listaInicial)
+        llistaProximos = listaInicial
+        adapterProximos = adaptador
+        recyclerProximos.adapter = adaptador
+
         val recyclerAnteriores = findViewById<RecyclerView>(R.id.recyclerMisPartidosAnteriores)
         recyclerAnteriores.layoutManager = LinearLayoutManager(this)
         val llistaAnteriores = mutableListOf(
@@ -71,6 +80,34 @@ class mispartidos : AppCompatActivity() {
             )
         )
         recyclerAnteriores.adapter = MisPartidosAdapter(llistaAnteriores)
+
+        cargarPartidosNuevos()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        cargarPartidosNuevos()
+    }
+
+    private fun cargarPartidosNuevos() {
+        val lista = llistaProximos ?: return
+        val adaptador = adapterProximos ?: return
+        var hayCambios = false
+
+        for (partido in PartitsLocalStore.partits) {
+            val indexEnLista = lista.indexOfFirst { it.id == partido.id }
+            if (indexEnLista != -1) {
+                lista[indexEnLista] = partido
+                hayCambios = true
+            } else {
+                lista.add(0, partido)
+                hayCambios = true
+            }
+        }
+
+        if (hayCambios) {
+            adaptador.notifyDataSetChanged()
+        }
     }
 
     private fun parseHorario(text: String): Date? {
