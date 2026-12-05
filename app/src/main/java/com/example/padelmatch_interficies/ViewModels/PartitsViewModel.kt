@@ -4,42 +4,48 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.example.padelmatch_interficies.Partit
-import com.example.padelmatch_interficies.filtrarPer
+import java.util.Date
 
 class PartitsViewModel : ViewModel() {
 
     private val llistaCompleta = mutableListOf<Partit>()
-    private var filtreNivell: String? = null
-    private var filtrePosicio: String? = null
 
-    private val _partits = MutableLiveData<List<Partit>>(emptyList())
-    val partits: LiveData<List<Partit>> get() = _partits
+    private val _partitsFiltrats = MutableLiveData<List<Partit>>()
+    val partitsFiltrats: LiveData<List<Partit>> = _partitsFiltrats
 
-    fun afegirPartit(partit: Partit) {
-        llistaCompleta.add(partit)
-        actualitza()
+    init {
+        carregarDadesInicials()
     }
 
-    fun esborrarPartit(partit: Partit) {
-        llistaCompleta.removeAll { it.id == partit.id }
-        actualitza()
+    private fun carregarDadesInicials() {
+        llistaCompleta.addAll(
+            listOf(
+                Partit("Nick Padel Club", Date(), "Places · 3/4", "NVL 2.5", "Obert", "Revés", "Barcelona"),
+                Partit("Vall Parc", Date(), "Places · 3/4", "NVL 4.0", "Obert", "Drive", "Barcelona"),
+                Partit("FairPlay Padel Club", Date(), "Places · 2/4", "NVL 3.5", "Obert", "Qualsevol", "Barcelona"),
+                Partit("Aurial Padel Cornellà", Date(), "Places · 1/4", "NVL 2.5", "Obert", "Drive", "Cornellà")
+            )
+        )
+        _partitsFiltrats.value = llistaCompleta.toList()
     }
 
-    fun editarPartit(nou: Partit) {
-        val i = llistaCompleta.indexOfFirst { it.id == nou.id }
-        if (i >= 0) {
-            llistaCompleta[i] = nou
-            actualitza()
+    fun filtrarPerNivell(nivellSeleccionat: String) {
+        if (nivellSeleccionat.equals("Tots", ignoreCase = true)) {
+            _partitsFiltrats.value = llistaCompleta.toList()
+        } else {
+            _partitsFiltrats.value = llistaCompleta.filter { partit ->
+                partit.nivel.equals(nivellSeleccionat, ignoreCase = true)
+            }
         }
     }
 
-    fun aplicarFiltre(nivell: String?, posicio: String?) {
-        filtreNivell = nivell
-        filtrePosicio = posicio
-        actualitza()
+    fun afegirPartit(nouPartit: Partit) {
+        llistaCompleta.add(nouPartit)
+        _partitsFiltrats.value = llistaCompleta.toList()
     }
 
-    private fun actualitza() {
-        _partits.value = llistaCompleta.filtrarPer(filtreNivell, filtrePosicio)
+    fun eliminarPartit(partit: Partit) {
+        llistaCompleta.remove(partit)
+        _partitsFiltrats.value = llistaCompleta.toList()
     }
 }
