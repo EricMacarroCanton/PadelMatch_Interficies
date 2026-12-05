@@ -3,21 +3,50 @@ package com.example.padelmatch_interficies
 import android.content.Intent
 import android.os.Bundle
 import android.widget.LinearLayout
+import android.widget.PopupMenu
+import android.widget.Toast
+import androidx.activity.viewModel;
+import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
+import com.example.padelmatch_interficies.ViewModels.PartitsViewModel
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 
+
 class pantalla_partits : AppCompatActivity() {
+
+    private val partitsViewModel: PartitsViewModel by viewModels()
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_pantalla_partits)
 
+        val recyclerView = findViewById<RecyclerView>(R.id.recyclerPartits)
+        recyclerView.layoutManager = LinearLayoutManager(this)
+        val adapter = PartitAdapter(mutableListOf())
+        recyclerView.adapter = adapter
+
+        partitsViewModel.partitsFiltrats.observe(this) { llistaActualitzada ->
+            adapter.actualitzarLlista(llistaActualitzada)
+        }
+
         val layoutFiltro = findViewById<LinearLayout>(R.id.layoutFiltro)
-        layoutFiltro?.setOnClickListener {
-            val intent = Intent(this, filtro::class.java)
-            startActivity(intent)
+        layoutFiltro?.setOnClickListener { vista ->
+            val popupMenu = PopupMenu(this, vista)
+            popupMenu.menu.add("Tots")
+            popupMenu.menu.add("NVL 2.5")
+            popupMenu.menu.add("NVL 3.5")
+            popupMenu.menu.add("NVL 4.0")
+
+            popupMenu.setOnMenuItemClickListener { itemSeleccionat ->
+                val criteri = itemSeleccionat.title.toString()
+                partitsViewModel.filtrarPerNivell(criteri)
+                Toast.makeText(this, "Filtre aplicat: $criteri", Toast.LENGTH_SHORT).show()
+                true
+            }
+            popupMenu.show()
         }
 
         val bottomNav = findViewById<BottomNavigationView>(R.id.bottomNavMenu)
@@ -44,13 +73,5 @@ class pantalla_partits : AppCompatActivity() {
             val intent = Intent(this@pantalla_partits, activity_crearpartit::class.java)
             startActivity(intent)
         }
-
-        val recyclerView = findViewById<RecyclerView>(R.id.recyclerPartits)
-        recyclerView.layoutManager = LinearLayoutManager(this)
-        val llistaDeProva = mutableListOf(
-            Partit("Nick Padel Club", "HOY 18:30 20:00", "Plazas 4/4", "NVL 3.5", "Confirmado", "Drive"),
-            Partit("FairPlay Padel Club", "MAÑANA 16:30 17:00", "Plazas 3/4", "NVL 4.0", "Pendiente", "Revés")
-        )
-        recyclerView.adapter = PartitAdapter(llistaDeProva)
     }
 }
