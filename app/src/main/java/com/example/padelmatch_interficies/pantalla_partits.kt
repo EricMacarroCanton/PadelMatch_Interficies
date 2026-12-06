@@ -14,8 +14,10 @@ import java.util.Date
 import java.util.Locale
 
 class pantalla_partits : AppCompatActivity() {
-    private lateinit var llistaCompleta: MutableList<Partit>
-    private lateinit var adapter: PartitAdapter
+
+    private var llistaCompleta: MutableList<Partit>? = null
+    private var adapter: PartitAdapter? = null
+    private var searchView: SearchView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -55,7 +57,7 @@ class pantalla_partits : AppCompatActivity() {
         val recyclerView = findViewById<RecyclerView>(R.id.recyclerPartits)
         recyclerView.layoutManager = LinearLayoutManager(this)
 
-        llistaCompleta = mutableListOf(
+        val llistaInicial = mutableListOf(
             Partit(
                 club = "Nick Padel Club",
                 horario = parseHorario("2026-12-03T18:30:00Z") ?: Date(),
@@ -78,11 +80,14 @@ class pantalla_partits : AppCompatActivity() {
             )
         )
 
-        adapter = PartitAdapter(llistaCompleta.toMutableList())
-        recyclerView.adapter = adapter
+        val adaptador = PartitAdapter(llistaInicial.toMutableList())
+        llistaCompleta = llistaInicial
+        adapter = adaptador
+        recyclerView.adapter = adaptador
 
-        val searchView = findViewById<SearchView>(R.id.barra_busqueda)
-        searchView.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
+        val barraCerca = findViewById<SearchView>(R.id.barra_busqueda)
+        searchView = barraCerca
+        barraCerca?.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean {
                 actualitzarLlistaFiltrada(query)
                 return true
@@ -93,11 +98,46 @@ class pantalla_partits : AppCompatActivity() {
                 return true
             }
         })
+
+        sincronitzarPartitsLocals()
+    }
+
+    override fun onResume() {
+        super.onResume()
+        sincronitzarPartitsLocals()
+    }
+
+    private fun sincronitzarPartitsLocals() {
+        val completa = llistaCompleta ?: return
+        val adaptador = adapter ?: return
+        var hiHaCanvis = false
+
+        for (partit in PartitsLocalStore.partits) {
+            val index = completa.indexOfFirst { it.id == partit.id }
+            if (index != -1) {
+                completa[index] = partit
+                hiHaCanvis = true
+            } else {
+                completa.add(0, partit)
+                hiHaCanvis = true
+            }
+        }
+
+        if (hiHaCanvis) {
+            val textCerca = searchView?.query?.toString()
+            if (!textCerca.isNullOrBlank()) {
+                actualitzarLlistaFiltrada(textCerca)
+            } else {
+                adaptador.actualitzarDades(completa.toMutableList())
+            }
+        }
     }
 
     fun actualitzarLlistaFiltrada(consulta: String?) {
-        val llistaFiltrada = llistaCompleta.cercarClubCiutat(consulta)
-        adapter.actualitzarDades(llistaFiltrada)
+        val completa = llistaCompleta ?: return
+        val adaptador = adapter ?: return
+        val llistaFiltrada = completa.cercarClubCiutat(consulta)
+        adaptador.actualitzarDades(llistaFiltrada)
     }
 
     private fun parseHorario(text: String): Date? {

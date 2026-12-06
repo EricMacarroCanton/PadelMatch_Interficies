@@ -29,7 +29,7 @@ class activity_crearpartit : AppCompatActivity() {
 
     private var esModoEdicio = false
     private var idEditant = ""
-    private var placesOriginal = "1/4"
+    private var placesOriginal = "Plazas 1/4"
     private var estatOriginal = "Obert"
     private var ciutatOriginal = ""
 
@@ -82,7 +82,7 @@ class activity_crearpartit : AppCompatActivity() {
         if (!esModoEdicio) return
 
         idEditant = intent.getStringExtra("partit_id").orEmpty()
-        placesOriginal = intent.getStringExtra("plazas") ?: "1/4"
+        placesOriginal = intent.getStringExtra("plazas") ?: "Plazas 1/4"
         estatOriginal = intent.getStringExtra("estado") ?: "Obert"
         ciutatOriginal = intent.getStringExtra("ciudad").orEmpty()
 

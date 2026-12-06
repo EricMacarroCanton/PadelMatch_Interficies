@@ -94,13 +94,13 @@ class mispartidos : AppCompatActivity() {
         val adaptador = adapterProximos ?: return
         var hayCambios = false
 
-        for (partido in PartitsLocalStore.partits) {
-            val indexEnLista = lista.indexOfFirst { it.id == partido.id }
+        for (partit in PartitsLocalStore.partits) {
+            val indexEnLista = lista.indexOfFirst { it.id == partit.id }
             if (indexEnLista != -1) {
-                lista[indexEnLista] = partido
+                lista[indexEnLista] = partit
                 hayCambios = true
             } else {
-                lista.add(0, partido)
+                lista.add(0, partit)
                 hayCambios = true
             }
         }
