@@ -4,6 +4,8 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.example.padelmatch_interficies.Partit
+import com.example.padelmatch_interficies.cercarClubCiutat
+import com.example.padelmatch_interficies.filtrarPer
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -11,6 +13,10 @@ import java.util.Locale
 class PartitsViewModel : ViewModel() {
 
     private val llistaCompleta = mutableListOf<Partit>()
+    private var filtreNivell: String? = null
+    private var filtrePosicio: String? = null
+    private var filtreClubCiutat: String? = null
+    private var filtreEsAvui: Boolean? = null
 
     private val _partitsFiltrats = MutableLiveData<List<Partit>>()
     val partitsFiltrats: LiveData<List<Partit>> = _partitsFiltrats
@@ -25,43 +31,62 @@ class PartitsViewModel : ViewModel() {
 
         llistaCompleta.addAll(
             listOf(
-                Partit("Nick Padel Club", avui, "Places · 3/4", "NVL 2.5", "Obert", "Revés", "Barcelona"),
-                Partit("Vall Parc", avui, "Places · 3/4", "NVL 4.0", "Obert", "Drive", "Barcelona"),
-                Partit("FairPlay Padel Club", dema, "Places · 2/4", "NVL 3.5", "Obert", "Qualsevol", "Barcelona"),
-                Partit("Aurial Padel Cornellà", dema, "Places · 1/4", "NVL 2.5", "Obert", "Drive", "Cornellà")
+                Partit("Nick Padel Club", avui, "Plazas 3/4", "NVL 2.5", "Obert", "Revés", "Barcelona", "1"),
+                Partit("Vall Parc", avui, "Plazas 3/4", "NVL 4.0", "Obert", "Drive", "Barcelona", "2"),
+                Partit("FairPlay Padel Club", dema, "Plazas 2/4", "NVL 3.5", "Obert", "Cualquiera", "Barcelona", "3"),
+                Partit("Aurial Padel Cornellà", dema, "Plazas 1/4", "NVL 2.5", "Obert", "Drive", "Cornellà", "4")
             )
         )
-        _partitsFiltrats.value = llistaCompleta.toList()
+        actualitza()
     }
 
     fun filtrarPerNivell(nivellSeleccionat: String) {
-        if (nivellSeleccionat.equals("Tots", ignoreCase = true)) {
-            _partitsFiltrats.value = llistaCompleta.toList()
+        filtreNivell = if (nivellSeleccionat.equals("Tots", ignoreCase = true)) {
+            null
         } else {
-            _partitsFiltrats.value = llistaCompleta.filter { partit ->
-                partit.nivel.equals(nivellSeleccionat, ignoreCase = true)
-            }
+            nivellSeleccionat
         }
+        actualitza()
     }
 
     fun filtrarPerData(esAvui: Boolean) {
-        val formatDia = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
-        val ara = Date()
-        val dataObjectiu = if (esAvui) ara else Date(ara.time + 86_400_000L)
-        val diaBuscat = formatDia.format(dataObjectiu)
+        filtreEsAvui = esAvui
+        actualitza()
+    }
 
-        _partitsFiltrats.value = llistaCompleta.filter { partit ->
-            partit.horario != null && formatDia.format(partit.horario) == diaBuscat
-        }
+    fun aplicarCercaClubCiutat(consulta: String?) {
+        filtreClubCiutat = consulta
+        actualitza()
     }
 
     fun afegirPartit(nouPartit: Partit) {
-        llistaCompleta.add(nouPartit)
-        _partitsFiltrats.value = llistaCompleta.toList()
+        val index = llistaCompleta.indexOfFirst { it.id == nouPartit.id }
+        if (index != -1) {
+            llistaCompleta[index] = nouPartit
+        } else {
+            llistaCompleta.add(0, nouPartit)
+        }
+        actualitza()
     }
 
     fun eliminarPartit(partit: Partit) {
-        llistaCompleta.remove(partit)
-        _partitsFiltrats.value = llistaCompleta.toList()
+        llistaCompleta.removeAll { it.id == partit.id }
+        actualitza()
+    }
+
+    private fun actualitza() {
+        val formatDia = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+        val ara = Date()
+
+        val resultat = llistaCompleta
+            .filtrarPer(filtreNivell, filtrePosicio)
+            .cercarClubCiutat(filtreClubCiutat)
+            .filter { partit ->
+                val esAvui = filtreEsAvui ?: return@filter true
+                val dataObjectiu = if (esAvui) ara else Date(ara.time + 86_400_000L)
+                partit.horario != null && formatDia.format(partit.horario) == formatDia.format(dataObjectiu)
+            }
+
+        _partitsFiltrats.value = resultat
     }
 }

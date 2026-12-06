@@ -15,6 +15,8 @@ import java.util.Locale
 class MisPartidosAdapter(private val llistaPartits: MutableList<Partit>) :
     RecyclerView.Adapter<MisPartidosAdapter.MisPartidosViewHolder>() {
 
+    private val dateFormat = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+
     class MisPartidosViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val txtNomClub: TextView = itemView.findViewById(R.id.txt_nom_club)
         val txtEstado: TextView = itemView.findViewById(R.id.txt_estado)
@@ -33,29 +35,34 @@ class MisPartidosAdapter(private val llistaPartits: MutableList<Partit>) :
 
     override fun onBindViewHolder(holder: MisPartidosViewHolder, position: Int) {
         val partit = llistaPartits[position]
-        val formatData = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
-        val horarioText = partit.horario?.let { formatData.format(it) } ?: "Sense data"
-
         holder.txtNomClub.text = partit.club
         holder.txtEstado.text = partit.estado
-        holder.txtDataHora.text = horarioText
+        holder.txtDataHora.text = partit.horario?.let { dateFormat.format(it) } ?: "Sense data"
         holder.txtPlazas.text = partit.plazas
         holder.txtPosicion.text = "Posición ${partit.posicion}"
 
         holder.btnEdit.setOnClickListener {
             val pos = holder.bindingAdapterPosition
             if (pos != RecyclerView.NO_POSITION) {
+                val partitActual = llistaPartits[pos]
                 Log.d("PadelMatchDebug", "Modificado elemento a la posición $pos")
                 Toast.makeText(
                     holder.itemView.context,
-                    "Editando ${partit.club}",
+                    "Editando ${partitActual.club}",
                     Toast.LENGTH_SHORT
                 ).show()
                 val context = holder.itemView.context
-                val intent = Intent(context, activity_crearpartit::class.java)
-                intent.putExtra("club", partit.club)
-                intent.putExtra("horario", horarioText)
-                intent.putExtra("modo_edicio", true)
+                val intent = Intent(context, activity_crearpartit::class.java).apply {
+                    putExtra("modo_edicio", true)
+                    putExtra("partit_id", partitActual.id)
+                    putExtra("club", partitActual.club)
+                    putExtra("horario_millis", partitActual.horario?.time ?: -1L)
+                    putExtra("nivel", partitActual.nivel)
+                    putExtra("posicion", partitActual.posicion)
+                    putExtra("plazas", partitActual.plazas)
+                    putExtra("estado", partitActual.estado)
+                    putExtra("ciudad", partitActual.ciudad)
+                }
                 context.startActivity(intent)
             }
         }
@@ -64,6 +71,7 @@ class MisPartidosAdapter(private val llistaPartits: MutableList<Partit>) :
             val pos = holder.bindingAdapterPosition
             if (pos != RecyclerView.NO_POSITION) {
                 val partitEliminat = llistaPartits[pos]
+                PartitsLocalStore.partits.removeAll { it.id == partitEliminat.id }
                 llistaPartits.removeAt(pos)
                 notifyItemRemoved(pos)
                 Log.d("PadelMatchDebug", "Eliminado elemento a la posición $pos: ${partitEliminat.club}")

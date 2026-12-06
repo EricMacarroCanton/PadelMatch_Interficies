@@ -14,6 +14,8 @@ import java.util.Locale
 class PartitAdapter(private val llistaPartits: MutableList<Partit>) :
     RecyclerView.Adapter<PartitAdapter.PartitViewHolder>() {
 
+    private val dateFormat = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+
     class PartitViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val txtNomClub: TextView = itemView.findViewById(R.id.txt_nom_club)
         val txtDataHora: TextView = itemView.findViewById(R.id.txt_data_hora)
@@ -31,9 +33,8 @@ class PartitAdapter(private val llistaPartits: MutableList<Partit>) :
 
     override fun onBindViewHolder(holder: PartitViewHolder, position: Int) {
         val partit = llistaPartits[position]
-        val formatData = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
         holder.txtNomClub.text = partit.club
-        holder.txtDataHora.text = partit.horario?.let { formatData.format(it) } ?: "Sense data"
+        holder.txtDataHora.text = partit.horario?.let { dateFormat.format(it) } ?: "Sense data"
         holder.txtNivel.text = partit.nivel
         holder.txtPlazas.text = partit.plazas
         holder.txtPosicion.text = "Posición ${partit.posicion}"
@@ -63,5 +64,9 @@ class PartitAdapter(private val llistaPartits: MutableList<Partit>) :
         llistaPartits.clear()
         llistaPartits.addAll(novaLlista)
         notifyDataSetChanged()
+    }
+
+    fun actualitzarDades(novaLlista: List<Partit>) {
+        actualitzarLlista(novaLlista)
     }
 }

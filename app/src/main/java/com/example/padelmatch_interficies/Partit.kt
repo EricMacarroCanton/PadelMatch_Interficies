@@ -1,9 +1,6 @@
 package com.example.padelmatch_interficies
 
 import java.util.Date
-import java.util.concurrent.atomic.AtomicLong
-
-private val comptadorId = AtomicLong(1)
 
 data class Partit(
     val club: String,
@@ -12,6 +9,6 @@ data class Partit(
     val nivel: String,
     val estado: String,
     val posicion: String,
-    val ciudad: String,
-    val id: Long = comptadorId.getAndIncrement()
+    val ciudad: String = "",
+    val id: String
 )
