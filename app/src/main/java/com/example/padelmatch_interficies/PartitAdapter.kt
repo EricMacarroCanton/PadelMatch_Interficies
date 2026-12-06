@@ -8,8 +8,10 @@ import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
+import java.text.SimpleDateFormat
+import java.util.Locale
 
-class   PartitAdapter(private val llistaPartits: MutableList<Partit>) :
+class PartitAdapter(private val llistaPartits: MutableList<Partit>) :
     RecyclerView.Adapter<PartitAdapter.PartitViewHolder>() {
 
     class PartitViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
@@ -29,8 +31,9 @@ class   PartitAdapter(private val llistaPartits: MutableList<Partit>) :
 
     override fun onBindViewHolder(holder: PartitViewHolder, position: Int) {
         val partit = llistaPartits[position]
+        val formatData = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
         holder.txtNomClub.text = partit.club
-        holder.txtDataHora.text = partit.horario
+        holder.txtDataHora.text = partit.horario?.let { formatData.format(it) } ?: "Sense data"
         holder.txtNivel.text = partit.nivel
         holder.txtPlazas.text = partit.plazas
         holder.txtPosicion.text = "Posición ${partit.posicion}"
@@ -57,9 +60,8 @@ class   PartitAdapter(private val llistaPartits: MutableList<Partit>) :
     }
 
     fun actualitzarLlista(novaLlista: List<Partit>) {
-        llistaPartits.clear();
-        llistaPartits.addAll(novaLlista);
-        notifyDataSetChanged();
-
+        llistaPartits.clear()
+        llistaPartits.addAll(novaLlista)
+        notifyDataSetChanged()
     }
 }

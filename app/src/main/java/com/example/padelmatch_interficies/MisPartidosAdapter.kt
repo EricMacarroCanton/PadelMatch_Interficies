@@ -9,6 +9,8 @@ import android.widget.Button
 import android.widget.TextView
 import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
+import java.text.SimpleDateFormat
+import java.util.Locale
 
 class MisPartidosAdapter(private val llistaPartits: MutableList<Partit>) :
     RecyclerView.Adapter<MisPartidosAdapter.MisPartidosViewHolder>() {
@@ -31,9 +33,12 @@ class MisPartidosAdapter(private val llistaPartits: MutableList<Partit>) :
 
     override fun onBindViewHolder(holder: MisPartidosViewHolder, position: Int) {
         val partit = llistaPartits[position]
+        val formatData = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+        val horarioText = partit.horario?.let { formatData.format(it) } ?: "Sense data"
+
         holder.txtNomClub.text = partit.club
         holder.txtEstado.text = partit.estado
-        holder.txtDataHora.text = partit.horario
+        holder.txtDataHora.text = horarioText
         holder.txtPlazas.text = partit.plazas
         holder.txtPosicion.text = "Posición ${partit.posicion}"
 
@@ -49,7 +54,7 @@ class MisPartidosAdapter(private val llistaPartits: MutableList<Partit>) :
                 val context = holder.itemView.context
                 val intent = Intent(context, activity_crearpartit::class.java)
                 intent.putExtra("club", partit.club)
-                intent.putExtra("horario", partit.horario)
+                intent.putExtra("horario", horarioText)
                 intent.putExtra("modo_edicio", true)
                 context.startActivity(intent)
             }

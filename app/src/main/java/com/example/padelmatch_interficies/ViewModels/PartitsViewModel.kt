@@ -4,7 +4,9 @@ import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
 import com.example.padelmatch_interficies.Partit
+import java.text.SimpleDateFormat
 import java.util.Date
+import java.util.Locale
 
 class PartitsViewModel : ViewModel() {
 
@@ -18,12 +20,15 @@ class PartitsViewModel : ViewModel() {
     }
 
     private fun carregarDadesInicials() {
+        val avui = Date()
+        val dema = Date(avui.time + 86_400_000L)
+
         llistaCompleta.addAll(
             listOf(
-                Partit("Nick Padel Club", Date(), "Places · 3/4", "NVL 2.5", "Obert", "Revés", "Barcelona"),
-                Partit("Vall Parc", Date(), "Places · 3/4", "NVL 4.0", "Obert", "Drive", "Barcelona"),
-                Partit("FairPlay Padel Club", Date(), "Places · 2/4", "NVL 3.5", "Obert", "Qualsevol", "Barcelona"),
-                Partit("Aurial Padel Cornellà", Date(), "Places · 1/4", "NVL 2.5", "Obert", "Drive", "Cornellà")
+                Partit("Nick Padel Club", avui, "Places · 3/4", "NVL 2.5", "Obert", "Revés", "Barcelona"),
+                Partit("Vall Parc", avui, "Places · 3/4", "NVL 4.0", "Obert", "Drive", "Barcelona"),
+                Partit("FairPlay Padel Club", dema, "Places · 2/4", "NVL 3.5", "Obert", "Qualsevol", "Barcelona"),
+                Partit("Aurial Padel Cornellà", dema, "Places · 1/4", "NVL 2.5", "Obert", "Drive", "Cornellà")
             )
         )
         _partitsFiltrats.value = llistaCompleta.toList()
@@ -36,6 +41,17 @@ class PartitsViewModel : ViewModel() {
             _partitsFiltrats.value = llistaCompleta.filter { partit ->
                 partit.nivel.equals(nivellSeleccionat, ignoreCase = true)
             }
+        }
+    }
+
+    fun filtrarPerData(esAvui: Boolean) {
+        val formatDia = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
+        val ara = Date()
+        val dataObjectiu = if (esAvui) ara else Date(ara.time + 86_400_000L)
+        val diaBuscat = formatDia.format(dataObjectiu)
+
+        _partitsFiltrats.value = llistaCompleta.filter { partit ->
+            partit.horario != null && formatDia.format(partit.horario) == diaBuscat
         }
     }
 

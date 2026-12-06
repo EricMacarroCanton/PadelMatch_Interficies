@@ -13,7 +13,6 @@ import com.example.padelmatch_interficies.ViewModels.PartitsViewModel
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 
-
 class pantalla_partits : AppCompatActivity() {
 
     private val partitsViewModel: PartitsViewModel by viewModels()
@@ -35,13 +34,19 @@ class pantalla_partits : AppCompatActivity() {
         layoutFiltro?.setOnClickListener { vista ->
             val popupMenu = PopupMenu(this, vista)
             popupMenu.menu.add("Tots")
+            popupMenu.menu.add("Avui")
+            popupMenu.menu.add("Demà")
             popupMenu.menu.add("NVL 2.5")
             popupMenu.menu.add("NVL 3.5")
             popupMenu.menu.add("NVL 4.0")
 
             popupMenu.setOnMenuItemClickListener { itemSeleccionat ->
                 val criteri = itemSeleccionat.title.toString()
-                partitsViewModel.filtrarPerNivell(criteri)
+                when (criteri) {
+                    "Avui" -> partitsViewModel.filtrarPerData(true)
+                    "Demà" -> partitsViewModel.filtrarPerData(false)
+                    else -> partitsViewModel.filtrarPerNivell(criteri)
+                }
                 Toast.makeText(this, "Filtre aplicat: $criteri", Toast.LENGTH_SHORT).show()
                 true
             }

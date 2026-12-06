@@ -7,6 +7,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomnavigation.BottomNavigationView
+import java.util.Date
 
 class mispartidos : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -42,14 +43,14 @@ class mispartidos : AppCompatActivity() {
         val recyclerProximos = findViewById<RecyclerView>(R.id.recyclerMisPartidosProximos)
         recyclerProximos.layoutManager = LinearLayoutManager(this)
         val llistaProximos = mutableListOf(
-            Partit("Padel Indoor Badalona", "JUEVES 20:00 21:30", "Plazas 4/4", "NVL 4.0", "INSCRITO", "Drive")
+            Partit("Padel Indoor Badalona", Date(), "Plazas 4/4", "NVL 4.0", "INSCRITO", "Drive", "Badalona")
         )
         recyclerProximos.adapter = MisPartidosAdapter(llistaProximos)
 
         val recyclerAnteriores = findViewById<RecyclerView>(R.id.recyclerMisPartidosAnteriores)
         recyclerAnteriores.layoutManager = LinearLayoutManager(this)
         val llistaAnteriores = mutableListOf(
-            Partit("BCN Padel Club", "PASADO 10:00 11:30", "Plazas 4/4", "NVL 3.5", "ACABADO", "Drive")
+            Partit("BCN Padel Club", Date(), "Plazas 4/4", "NVL 3.5", "ACABADO", "Drive", "Barcelona")
         )
         recyclerAnteriores.adapter = MisPartidosAdapter(llistaAnteriores)
     }
