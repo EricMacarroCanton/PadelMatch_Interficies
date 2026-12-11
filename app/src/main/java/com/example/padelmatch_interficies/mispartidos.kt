@@ -3,18 +3,19 @@ package com.example.padelmatch_interficies
 import android.content.Intent
 import android.os.Bundle
 import android.widget.LinearLayout
+import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.bottomnavigation.BottomNavigationView
-import java.text.SimpleDateFormat
+import kotlinx.coroutines.launch
 import java.util.Date
-import java.util.Locale
 
 class mispartidos : AppCompatActivity() {
 
-    private var llistaProximos: MutableList<Partit>? = null
     private var adapterProximos: MisPartidosAdapter? = null
+    private var adapterAnteriores: MisPartidosAdapter? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -48,74 +49,50 @@ class mispartidos : AppCompatActivity() {
 
         val recyclerProximos = findViewById<RecyclerView>(R.id.recyclerMisPartidosProximos)
         recyclerProximos.layoutManager = LinearLayoutManager(this)
-        val listaInicial = mutableListOf(
-            Partit(
-                club = "Padel Indoor Badalona",
-                horario = parseHorario("2026-12-03T20:00:00Z") ?: Date(),
-                plazas = "Plazas 4/4",
-                nivel = "NVL 4.0",
-                estado = "INSCRITO",
-                posicion = "Drive",
-                ciudad = "Badalona",
-                id = "1"
-            )
-        )
-        val adaptador = MisPartidosAdapter(listaInicial)
-        llistaProximos = listaInicial
-        adapterProximos = adaptador
-        recyclerProximos.adapter = adaptador
+        val adaptadorProximos = MisPartidosAdapter(mutableListOf())
+        adapterProximos = adaptadorProximos
+        recyclerProximos.adapter = adaptadorProximos
 
         val recyclerAnteriores = findViewById<RecyclerView>(R.id.recyclerMisPartidosAnteriores)
         recyclerAnteriores.layoutManager = LinearLayoutManager(this)
-        val llistaAnteriores = mutableListOf(
-            Partit(
-                club = "BCN Padel Club",
-                horario = parseHorario("2026-11-30T10:00:00Z") ?: Date(),
-                plazas = "Plazas 4/4",
-                nivel = "NVL 3.5",
-                estado = "ACABADO",
-                posicion = "Drive",
-                ciudad = "Barcelona",
-                id = "2"
-            )
-        )
-        recyclerAnteriores.adapter = MisPartidosAdapter(llistaAnteriores)
+        val adaptadorAnteriores = MisPartidosAdapter(mutableListOf())
+        adapterAnteriores = adaptadorAnteriores
+        recyclerAnteriores.adapter = adaptadorAnteriores
 
-        cargarPartidosNuevos()
+        carregarMeusPartits()
     }
 
     override fun onResume() {
         super.onResume()
-        cargarPartidosNuevos()
+        carregarMeusPartits()
     }
 
-    private fun cargarPartidosNuevos() {
-        val lista = llistaProximos ?: return
-        val adaptador = adapterProximos ?: return
-        var hayCambios = false
+    private fun carregarMeusPartits() {
+        lifecycleScope.launch {
+            try {
+                val totsElsPartits = RetrofitClient.api.getPartits()
+                val meusPartits = totsElsPartits.filter { it.id_usuari == "1" }
 
-        for (partit in PartitsLocalStore.partits) {
-            val indexEnLista = lista.indexOfFirst { it.id == partit.id }
-            if (indexEnLista != -1) {
-                lista[indexEnLista] = partit
-                hayCambios = true
-            } else {
-                lista.add(0, partit)
-                hayCambios = true
+                val ara = Date()
+                val proxims = meusPartits.filter { partit ->
+                    !partit.estado.equals("ACABADO", ignoreCase = true) &&
+                            (partit.horario == null || !partit.horario.before(ara))
+                }.toMutableList()
+
+                val anteriors = meusPartits.filter { partit ->
+                    partit.estado.equals("ACABADO", ignoreCase = true) ||
+                            (partit.horario != null && partit.horario.before(ara))
+                }.toMutableList()
+
+                adapterProximos?.actualitzarDades(proxims)
+                adapterAnteriores?.actualitzarDades(anteriors)
+            } catch (e: Exception) {
+                Toast.makeText(
+                    this@mispartidos,
+                    e.message ?: "Error carregant els meus partits",
+                    Toast.LENGTH_SHORT
+                ).show()
             }
-        }
-
-        if (hayCambios) {
-            adaptador.notifyDataSetChanged()
-        }
-    }
-
-    private fun parseHorario(text: String): Date? {
-        return try {
-            val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.getDefault())
-            sdf.parse(text)
-        } catch (_: Exception) {
-            null
         }
     }
 }

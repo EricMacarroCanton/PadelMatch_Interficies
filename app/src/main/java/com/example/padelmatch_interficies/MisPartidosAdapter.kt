@@ -83,6 +83,10 @@ class MisPartidosAdapter(private val llistaPartits: MutableList<Partit>) :
             }
         }
     }
-
+    fun actualitzarDades(novaLlista: List<Partit>) {
+        llistaPartits.clear()
+        llistaPartits.addAll(novaLlista)
+        notifyDataSetChanged()
+    }
     override fun getItemCount(): Int = llistaPartits.size
 }

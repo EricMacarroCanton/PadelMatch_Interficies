@@ -13,16 +13,11 @@ import androidx.recyclerview.widget.RecyclerView
 import com.example.padelmatch_interficies.ViewModels.PartitsViewModel
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 class pantalla_partits : AppCompatActivity() {
 
     private val partitsViewModel: PartitsViewModel by viewModels()
-    private var llistaCompleta: MutableList<Partit>? = null
     private var adapter: PartitAdapter? = null
-    private var searchView: SearchView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -31,42 +26,31 @@ class pantalla_partits : AppCompatActivity() {
         val recyclerView = findViewById<RecyclerView>(R.id.recyclerPartits)
         recyclerView.layoutManager = LinearLayoutManager(this)
 
-        val llistaInicial = mutableListOf(
-            Partit(
-                club = "Nick Padel Club",
-                horario = parseHorario("2026-12-03T18:30:00Z") ?: Date(),
-                plazas = "Plazas 4/4",
-                nivel = "NVL 3.5",
-                estado = "Confirmado",
-                posicion = "Drive",
-                ciudad = "Barcelona",
-                id = "1"
-            ),
-            Partit(
-                club = "FairPlay Padel Club",
-                horario = parseHorario("2026-12-04T16:30:00Z") ?: Date(),
-                plazas = "Plazas 3/4",
-                nivel = "NVL 4.0",
-                estado = "Pendiente",
-                posicion = "Revés",
-                ciudad = "Badalona",
-                id = "2"
+        val adaptador = PartitAdapter(mutableListOf()) { partitSeleccionat ->
+            partitsViewModel.unirAUnPartit(
+                partit = partitSeleccionat,
+                onCompletat = {
+                    Toast.makeText(
+                        this,
+                        "T'has unit a ${partitSeleccionat.club}",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                },
+                onError = { missatgeError ->
+                    Toast.makeText(this, missatgeError, Toast.LENGTH_SHORT).show()
+                }
             )
-        )
-
-        val adaptador = PartitAdapter(llistaInicial.toMutableList())
-        llistaCompleta = llistaInicial
+        }
         adapter = adaptador
         recyclerView.adapter = adaptador
 
         partitsViewModel.partitsFiltrats.observe(this) { llistaActualitzada ->
-            val completa = llistaCompleta
-            if (completa != null) {
-                val idsFiltrats = llistaActualitzada.map { it.id }.toSet()
-                val combinada = completa.filter { it.id in idsFiltrats }
-                adaptador.actualitzarLlista(combinada)
-            } else {
-                adaptador.actualitzarLlista(llistaActualitzada)
+            adaptador.actualitzarLlista(llistaActualitzada)
+        }
+
+        partitsViewModel.errorCarrega.observe(this) { missatgeError ->
+            if (missatgeError != null) {
+                Toast.makeText(this, missatgeError, Toast.LENGTH_SHORT).show()
             }
         }
 
@@ -119,66 +103,21 @@ class pantalla_partits : AppCompatActivity() {
         }
 
         val barraCerca = findViewById<SearchView>(R.id.barra_busqueda)
-        searchView = barraCerca
         barraCerca?.setOnQueryTextListener(object : SearchView.OnQueryTextListener {
             override fun onQueryTextSubmit(query: String?): Boolean {
-                actualitzarLlistaFiltrada(query)
+                partitsViewModel.aplicarCercaClubCiutat(query)
                 return true
             }
 
             override fun onQueryTextChange(newText: String?): Boolean {
-                actualitzarLlistaFiltrada(newText)
+                partitsViewModel.aplicarCercaClubCiutat(newText)
                 return true
             }
         })
-
-        sincronitzarPartitsLocals()
     }
 
     override fun onResume() {
         super.onResume()
-        sincronitzarPartitsLocals()
-    }
-
-    private fun sincronitzarPartitsLocals() {
-        val completa = llistaCompleta ?: return
-        val adaptador = adapter ?: return
-        var hiHaCanvis = false
-
-        for (partit in PartitsLocalStore.partits) {
-            val index = completa.indexOfFirst { it.id == partit.id }
-            if (index != -1) {
-                completa[index] = partit
-                hiHaCanvis = true
-            } else {
-                completa.add(0, partit)
-                hiHaCanvis = true
-            }
-        }
-
-        if (hiHaCanvis) {
-            val textCerca = searchView?.query?.toString()
-            if (!textCerca.isNullOrBlank()) {
-                actualitzarLlistaFiltrada(textCerca)
-            } else {
-                adaptador.actualitzarDades(completa.toMutableList())
-            }
-        }
-    }
-
-    fun actualitzarLlistaFiltrada(consulta: String?) {
-        val completa = llistaCompleta ?: return
-        val adaptador = adapter ?: return
-        val llistaFiltrada = completa.cercarClubCiutat(consulta)
-        adaptador.actualitzarDades(llistaFiltrada)
-    }
-
-    private fun parseHorario(text: String): Date? {
-        return try {
-            val sdf = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.getDefault())
-            sdf.parse(text)
-        } catch (_: Exception) {
-            null
-        }
+        partitsViewModel.carregarPartitsServidor()
     }
 }

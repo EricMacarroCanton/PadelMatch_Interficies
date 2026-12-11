@@ -3,9 +3,12 @@ package com.example.padelmatch_interficies.ViewModels
 import androidx.lifecycle.LiveData
 import androidx.lifecycle.MutableLiveData
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
 import com.example.padelmatch_interficies.Partit
+import com.example.padelmatch_interficies.RetrofitClient
 import com.example.padelmatch_interficies.cercarClubCiutat
 import com.example.padelmatch_interficies.filtrarPer
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -21,23 +24,52 @@ class PartitsViewModel : ViewModel() {
     private val _partitsFiltrats = MutableLiveData<List<Partit>>()
     val partitsFiltrats: LiveData<List<Partit>> = _partitsFiltrats
 
+    private val _errorCarrega = MutableLiveData<String?>()
+    val errorCarrega: LiveData<String?> = _errorCarrega
+
     init {
-        carregarDadesInicials()
+        carregarPartitsServidor()
     }
 
-    private fun carregarDadesInicials() {
-        val avui = Date()
-        val dema = Date(avui.time + 86_400_000L)
+    fun carregarPartitsServidor() {
+        viewModelScope.launch {
+            try {
+                val partitsRemots = RetrofitClient.api.getPartits()
+                llistaCompleta.clear()
+                llistaCompleta.addAll(partitsRemots)
+                _errorCarrega.value = null
+                actualitza()
+            } catch (e: Exception) {
+                _errorCarrega.value = e.message ?: "Error carregant els partits"
+            }
+        }
+    }
 
-        llistaCompleta.addAll(
-            listOf(
-                Partit("Nick Padel Club", avui, "Plazas 3/4", "NVL 2.5", "Obert", "Revés", "Barcelona", "1"),
-                Partit("Vall Parc", avui, "Plazas 3/4", "NVL 4.0", "Obert", "Drive", "Barcelona", "2"),
-                Partit("FairPlay Padel Club", dema, "Plazas 2/4", "NVL 3.5", "Obert", "Cualquiera", "Barcelona", "3"),
-                Partit("Aurial Padel Cornellà", dema, "Plazas 1/4", "NVL 2.5", "Obert", "Drive", "Cornellà", "4")
-            )
-        )
-        actualitza()
+    fun unirAUnPartit(
+        partit: Partit,
+        onCompletat: (Partit) -> Unit = {},
+        onError: (String) -> Unit = {}
+    ) {
+        viewModelScope.launch {
+            try {
+                val partitActualitzat = partit.copy(id_usuari = "1")
+                val resposta = RetrofitClient.api.actualitzarPartit(
+                    partitActualitzat.id,
+                    partitActualitzat
+                )
+                val index = llistaCompleta.indexOfFirst { it.id == resposta.id }
+                if (index != -1) {
+                    llistaCompleta[index] = resposta
+                }
+                _errorCarrega.value = null
+                actualitza()
+                onCompletat(resposta)
+            } catch (e: Exception) {
+                val missatge = e.message ?: "Error unint-se al partit"
+                _errorCarrega.value = missatge
+                onError(missatge)
+            }
+        }
     }
 
     fun filtrarPerNivell(nivellSeleccionat: String) {

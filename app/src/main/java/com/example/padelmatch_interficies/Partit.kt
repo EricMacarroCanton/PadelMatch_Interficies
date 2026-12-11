@@ -10,5 +10,6 @@ data class Partit(
     val estado: String,
     val posicion: String,
     val ciudad: String = "",
-    val id: String
+    val id: String = "",
+    val id_usuari: String = "2"
 )

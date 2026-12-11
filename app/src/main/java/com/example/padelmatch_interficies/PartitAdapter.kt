@@ -6,13 +6,14 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import android.widget.TextView
-import android.widget.Toast
 import androidx.recyclerview.widget.RecyclerView
 import java.text.SimpleDateFormat
 import java.util.Locale
 
-class PartitAdapter(private val llistaPartits: MutableList<Partit>) :
-    RecyclerView.Adapter<PartitAdapter.PartitViewHolder>() {
+class PartitAdapter(
+    private val llistaPartits: MutableList<Partit>,
+    private val onUnirseClick: (Partit) -> Unit
+) : RecyclerView.Adapter<PartitAdapter.PartitViewHolder>() {
 
     private val dateFormat = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
 
@@ -42,12 +43,9 @@ class PartitAdapter(private val llistaPartits: MutableList<Partit>) :
         holder.btnEdit.setOnClickListener {
             val pos = holder.bindingAdapterPosition
             if (pos != RecyclerView.NO_POSITION) {
-                Log.d("PadelMatchDebug", "Unido al partido en posición $pos: ${partit.club}")
-                Toast.makeText(
-                    holder.itemView.context,
-                    "Te has unido a ${partit.club}",
-                    Toast.LENGTH_SHORT
-                ).show()
+                val partitSeleccionat = llistaPartits[pos]
+                Log.d("PadelMatchDebug", "Uniendo al partido en posición $pos: ${partitSeleccionat.club}")
+                onUnirseClick(partitSeleccionat)
             }
         }
     }
