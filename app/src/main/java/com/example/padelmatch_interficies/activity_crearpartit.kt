@@ -9,8 +9,10 @@ import android.widget.ImageButton
 import android.widget.RadioGroup
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
+import androidx.lifecycle.lifecycleScope
 import com.google.android.material.slider.Slider
 import com.google.android.material.textfield.TextInputEditText
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
@@ -32,6 +34,7 @@ class activity_crearpartit : AppCompatActivity() {
     private var placesOriginal = "Plazas 1/4"
     private var estatOriginal = "Obert"
     private var ciutatOriginal = ""
+    private var idUsuariOriginal = "1"
 
     private val dateFormatter = SimpleDateFormat("dd/MM/yyyy", Locale.getDefault())
     private val timeFormatter = SimpleDateFormat("HH:mm", Locale.getDefault())
@@ -79,12 +82,15 @@ class activity_crearpartit : AppCompatActivity() {
         rgPosition: RadioGroup
     ) {
         esModoEdicio = intent.getBooleanExtra("modo_edicio", false)
-        if (!esModoEdicio) return
+        if (!esModoEdicio) {
+            return
+        }
 
         idEditant = intent.getStringExtra("partit_id").orEmpty()
         placesOriginal = intent.getStringExtra("plazas") ?: "Plazas 1/4"
         estatOriginal = intent.getStringExtra("estado") ?: "Obert"
         ciutatOriginal = intent.getStringExtra("ciudad").orEmpty()
+        idUsuariOriginal = intent.getStringExtra("id_usuari") ?: "1"
 
         val clubRebut = intent.getStringExtra("club").orEmpty()
         etClub.setText(clubRebut)
@@ -193,7 +199,16 @@ class activity_crearpartit : AppCompatActivity() {
 
         val horario: Date = calendarSeleccionat.time
         val nivellText = "NVL ${sliderSkillLevel.value}"
-        val idFinal = if (esModoEdicio && idEditant.isNotEmpty()) idEditant else UUID.randomUUID().toString()
+        val idFinal = if (esModoEdicio && idEditant.isNotEmpty()) {
+            idEditant
+        } else {
+            UUID.randomUUID().toString()
+        }
+        val idUsuariFinal = if (esModoEdicio) {
+            idUsuariOriginal
+        } else {
+            "1"
+        }
 
         val partitResultat = Partit(
             club = nomClub,
@@ -203,24 +218,37 @@ class activity_crearpartit : AppCompatActivity() {
             estado = estatOriginal,
             posicion = posicioText,
             ciudad = ciutatOriginal,
-            id = idFinal
+            id = idFinal,
+            id_usuari = idUsuariFinal
         )
 
-        val indexExistent = PartitsLocalStore.partits.indexOfFirst { it.id == idFinal }
-        if (indexExistent != -1) {
-            PartitsLocalStore.partits[indexExistent] = partitResultat
-        } else {
-            PartitsLocalStore.partits.add(partitResultat)
-        }
+        lifecycleScope.launch {
+            try {
+                if (esModoEdicio) {
+                    RetrofitClient.api.actualitzarPartit(partitResultat.id, partitResultat)
+                    Toast.makeText(
+                        this@activity_crearpartit,
+                        "Partido actualizado ($preuText €)",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    RetrofitClient.api.crearPartit(partitResultat)
+                    Toast.makeText(
+                        this@activity_crearpartit,
+                        "Partido guardado ($preuText €)",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                }
 
-        val missatge = if (esModoEdicio) {
-            "Partido actualizado ($preuText €)"
-        } else {
-            "Partido guardado ($preuText €)"
+                setResult(RESULT_OK, Intent())
+                finish()
+            } catch (e: Exception) {
+                Toast.makeText(
+                    this@activity_crearpartit,
+                    e.message ?: "Error guardant el partit al servidor",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
         }
-        Toast.makeText(this, missatge, Toast.LENGTH_SHORT).show()
-
-        setResult(RESULT_OK, Intent())
-        finish()
     }
 }
