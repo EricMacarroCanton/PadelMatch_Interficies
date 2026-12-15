@@ -12,7 +12,8 @@ import java.util.Locale
 
 class PartitAdapter(
     private val llistaPartits: MutableList<Partit>,
-    private val onUnirseClick: (Partit) -> Unit
+    private val onUnirseClick: (Partit) -> Unit,
+    private val onEliminarClick: (Partit) -> Unit = {}
 ) : RecyclerView.Adapter<PartitAdapter.PartitViewHolder>() {
 
     private val dateFormat = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
@@ -47,6 +48,16 @@ class PartitAdapter(
                 Log.d("PadelMatchDebug", "Uniendo al partido en posición $pos: ${partitSeleccionat.club}")
                 onUnirseClick(partitSeleccionat)
             }
+        }
+
+        holder.itemView.setOnLongClickListener {
+            val pos = holder.bindingAdapterPosition
+            if (pos != RecyclerView.NO_POSITION) {
+                val partitSeleccionat = llistaPartits[pos]
+                Log.d("PadelMatchDebug", "Eliminando partido en posición $pos: ${partitSeleccionat.club}")
+                onEliminarClick(partitSeleccionat)
+            }
+            true
         }
     }
 

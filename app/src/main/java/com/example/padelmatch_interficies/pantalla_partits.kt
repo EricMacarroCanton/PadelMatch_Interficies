@@ -6,6 +6,7 @@ import android.widget.LinearLayout
 import android.widget.PopupMenu
 import android.widget.Toast
 import androidx.activity.viewModels
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.SearchView
 import androidx.recyclerview.widget.LinearLayoutManager
@@ -26,21 +27,46 @@ class pantalla_partits : AppCompatActivity() {
         val recyclerView = findViewById<RecyclerView>(R.id.recyclerPartits)
         recyclerView.layoutManager = LinearLayoutManager(this)
 
-        val adaptador = PartitAdapter(mutableListOf()) { partitSeleccionat ->
-            partitsViewModel.unirAUnPartit(
-                partit = partitSeleccionat,
-                onCompletat = {
-                    Toast.makeText(
-                        this,
-                        "T'has unit a ${partitSeleccionat.club}",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                },
-                onError = { missatgeError ->
-                    Toast.makeText(this, missatgeError, Toast.LENGTH_SHORT).show()
-                }
-            )
-        }
+        val adaptador = PartitAdapter(
+            llistaPartits = mutableListOf(),
+            onUnirseClick = { partitSeleccionat ->
+                partitsViewModel.unirAUnPartit(
+                    partit = partitSeleccionat,
+                    onCompletat = {
+                        Toast.makeText(
+                            this,
+                            "T'has unit a ${partitSeleccionat.club}",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    },
+                    onError = { missatgeError ->
+                        Toast.makeText(this, missatgeError, Toast.LENGTH_SHORT).show()
+                    }
+                )
+            },
+            onEliminarClick = { partitSeleccionat ->
+                AlertDialog.Builder(this)
+                    .setTitle("Eliminar partit")
+                    .setMessage("Vols eliminar el partit a ${partitSeleccionat.club}?")
+                    .setPositiveButton("Eliminar") { _, _ ->
+                        partitsViewModel.eliminarPartit(
+                            partit = partitSeleccionat,
+                            onCompletat = {
+                                Toast.makeText(
+                                    this,
+                                    "Partit eliminat correctament",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            },
+                            onError = { missatgeError ->
+                                Toast.makeText(this, missatgeError, Toast.LENGTH_SHORT).show()
+                            }
+                        )
+                    }
+                    .setNegativeButton("Cancel·lar", null)
+                    .show()
+            }
+        )
         adapter = adaptador
         recyclerView.adapter = adaptador
 

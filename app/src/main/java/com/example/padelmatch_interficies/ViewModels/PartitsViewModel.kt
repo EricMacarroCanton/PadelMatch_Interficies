@@ -101,9 +101,29 @@ class PartitsViewModel : ViewModel() {
         actualitza()
     }
 
-    fun eliminarPartit(partit: Partit) {
-        llistaCompleta.removeAll { it.id == partit.id }
-        actualitza()
+    fun eliminarPartit(
+        partit: Partit,
+        onCompletat: () -> Unit = {},
+        onError: (String) -> Unit = {}
+    ) {
+        if (partit.id.isBlank()) {
+            onError("Error: el partit no té un ID vàlid")
+            return
+        }
+
+        viewModelScope.launch {
+            try {
+                RetrofitClient.api.eliminarPartit(partit.id)
+                llistaCompleta.removeAll { it.id == partit.id }
+                _errorCarrega.value = null
+                actualitza()
+                onCompletat()
+            } catch (e: Exception) {
+                val missatge = e.message ?: "Error eliminant el partit"
+                _errorCarrega.value = missatge
+                onError(missatge)
+            }
+        }
     }
 
     private fun actualitza() {
