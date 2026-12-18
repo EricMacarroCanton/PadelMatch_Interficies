@@ -1,5 +1,6 @@
 package com.example.padelmatch_interficies
 
+
 import android.content.Intent
 import android.util.Log
 import android.view.LayoutInflater
@@ -12,10 +13,15 @@ import androidx.recyclerview.widget.RecyclerView
 import java.text.SimpleDateFormat
 import java.util.Locale
 
-class MisPartidosAdapter(private val llistaPartits: MutableList<Partit>) :
-    RecyclerView.Adapter<MisPartidosAdapter.MisPartidosViewHolder>() {
+
+class MisPartidosAdapter(
+    private val llistaPartits: MutableList<Partit>,
+    private val onCancelarClick: (Partit, Int) -> Unit = { _, _ -> }
+) : RecyclerView.Adapter<MisPartidosAdapter.MisPartidosViewHolder>() {
+
 
     private val dateFormat = SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault())
+
 
     class MisPartidosViewHolder(itemView: View) : RecyclerView.ViewHolder(itemView) {
         val txtNomClub: TextView = itemView.findViewById(R.id.txt_nom_club)
@@ -27,11 +33,13 @@ class MisPartidosAdapter(private val llistaPartits: MutableList<Partit>) :
         val btnCancelar: Button = itemView.findViewById(R.id.btn_remove)
     }
 
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): MisPartidosViewHolder {
         val view = LayoutInflater.from(parent.context)
             .inflate(R.layout.activity_item_mispartidos, parent, false)
         return MisPartidosViewHolder(view)
     }
+
 
     override fun onBindViewHolder(holder: MisPartidosViewHolder, position: Int) {
         val partit = llistaPartits[position]
@@ -40,6 +48,7 @@ class MisPartidosAdapter(private val llistaPartits: MutableList<Partit>) :
         holder.txtDataHora.text = partit.horario?.let { dateFormat.format(it) } ?: "Sense data"
         holder.txtPlazas.text = partit.plazas
         holder.txtPosicion.text = "Posición ${partit.posicion}"
+
 
         holder.btnEdit.setOnClickListener {
             val pos = holder.bindingAdapterPosition
@@ -62,31 +71,29 @@ class MisPartidosAdapter(private val llistaPartits: MutableList<Partit>) :
                     putExtra("plazas", partitActual.plazas)
                     putExtra("estado", partitActual.estado)
                     putExtra("ciudad", partitActual.ciudad)
+                    putExtra("id_usuari", partitActual.id_usuari)
                 }
                 context.startActivity(intent)
             }
         }
 
+
         holder.btnCancelar.setOnClickListener {
             val pos = holder.bindingAdapterPosition
             if (pos != RecyclerView.NO_POSITION) {
                 val partitEliminat = llistaPartits[pos]
-                PartitsLocalStore.partits.removeAll { it.id == partitEliminat.id }
-                llistaPartits.removeAt(pos)
-                notifyItemRemoved(pos)
-                Log.d("PadelMatchDebug", "Eliminado elemento a la posición $pos: ${partitEliminat.club}")
-                Toast.makeText(
-                    holder.itemView.context,
-                    "Partido cancelado: ${partitEliminat.club}",
-                    Toast.LENGTH_SHORT
-                ).show()
+                onCancelarClick(partitEliminat, pos)
             }
         }
     }
+
+
     fun actualitzarDades(novaLlista: List<Partit>) {
         llistaPartits.clear()
         llistaPartits.addAll(novaLlista)
         notifyDataSetChanged()
     }
+
+
     override fun getItemCount(): Int = llistaPartits.size
 }
