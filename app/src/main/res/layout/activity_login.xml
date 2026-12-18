@@ -7,6 +7,7 @@
     android:layout_height="match_parent"
     android:background="@color/backBlack"
     android:padding="24dp">
+
     <TextView
         android:id="@+id/titolApp"
         android:layout_width="wrap_content"
@@ -28,7 +29,6 @@
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toBottomOf="@id/titolApp" />
-
 
     <TextView
         android:id="@+id/etiqueta_superior"
@@ -71,38 +71,21 @@
         android:id="@+id/cardview_imagenes"
         android:layout_width="0dp"
         android:layout_height="0dp"
-        android:layout_marginTop="32dp"
-        android:layout_marginBottom="24dp"
+        android:layout_marginTop="24dp"
+        android:layout_marginBottom="20dp"
         app:cardBackgroundColor="@color/backBlack"
         app:cardCornerRadius="24dp"
         app:layout_constraintBottom_toTopOf="@id/indicadores_imagenes"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/subtitulo"
-        >
+        app:layout_constraintTop_toBottomOf="@id/subtitulo">
 
-        <LinearLayout
+        <ImageView
+            android:id="@+id/imagenes"
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <ImageView
-                android:id="@+id/imagenes"
-                android:layout_width="match_parent"
-                android:layout_height="0dp"
-                android:layout_weight="1"
-                android:contentDescription=""/>
-
-            <TextView
-                android:id="@+id/subtitulo_imagenes"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:gravity="center"
-                android:text=""
-                android:textColor="@color/greyWhite"
-                android:textSize="10sp" />
-        </LinearLayout>
+            android:contentDescription="@string/app_name"
+            android:scaleType="centerCrop" />
     </com.google.android.material.card.MaterialCardView>
 
     <LinearLayout
@@ -127,15 +110,13 @@
             android:layout_width="6dp"
             android:layout_height="6dp"
             android:layout_marginStart="8dp"
-            app:cardCornerRadius="3dp"
-            />
+            app:cardCornerRadius="3dp" />
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="6dp"
             android:layout_height="6dp"
             android:layout_marginStart="8dp"
-            app:cardCornerRadius="3dp"
-             />
+            app:cardCornerRadius="3dp" />
     </LinearLayout>
 
     <com.google.android.material.button.MaterialButton
@@ -166,8 +147,7 @@
         app:cornerRadius="28dp"
         app:layout_constraintBottom_toTopOf="@id/pie_de_pagina"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-         />
+        app:layout_constraintStart_toStartOf="parent" />
 
     <TextView
         android:id="@+id/pie_de_pagina"
